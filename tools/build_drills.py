@@ -993,8 +993,7 @@ PRESET_PAGES = [
         "answer": """        <h2>What this Fortnite aim trainer does</h2>
         <p>It is a free mouse drill that runs in your browser. It trains one thing: getting
         your crosshair onto a target that has just appeared, and clicking before it goes. It
-        does not train building, editing, recoil, bloom, leading a moving player or bullet
-        drop. Practise those in the game. For a full warm-up, use the
+        does not train building, editing, leading a moving player or bullet drop. Practise those in the game. For a full warm-up, use the
         <a href="#routine">10-minute routine</a> below.</p>
 """,
         "jsonld_name": "Fortnite Aim Trainer",
