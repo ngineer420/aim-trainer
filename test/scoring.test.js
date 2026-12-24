@@ -499,6 +499,78 @@ test("each game page names things that only apply to that game", () => {
   }
 });
 
+/* ===================== the Fortnite page (issue #25) ===================== */
+
+const FORTNITE = "fortnite-aim-trainer/index.html";
+const readPage = (rel) => fs.readFileSync(path.join(REPO, rel), "utf8");
+
+test("the Fortnite warm-up routine links the drills it tells you to run", () => {
+  // Scoped to the section: the drill switcher and "Keep training" link to the
+  // same pages, so a whole-page search would pass with the routine deleted.
+  const html = readPage(FORTNITE);
+  const start = html.indexOf('id="routine"');
+  assert.ok(start > -1, "no routine section");
+  const section = html.slice(start, html.indexOf("<h2", start));
+  for (const slug of ["gridshot", "tracking-trainer"]) {
+    assert.ok(section.includes(`href="/${slug}/"`), `the routine does not link /${slug}/`);
+    assert.ok(fs.existsSync(path.join(REPO, slug, "index.html")), `/${slug}/ does not exist`);
+  }
+  assert.ok(section.includes('href="#main"'), "the routine does not link its own drill");
+  assert.ok(html.includes('href="#routine"'), "nothing links down to the routine");
+});
+
+test("the Fortnite routine only asks for runs that exist, and they total 8.5 minutes", () => {
+  const html = readPage(FORTNITE);
+  const start = html.indexOf('id="routine"');
+  const section = html.slice(start, html.indexOf("<h2", start));
+  const COUNT = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6 };
+  const steps = section.match(/<li>[\s\S]*?<\/li>/g) || [];
+  assert.strictEqual(steps.length, 3);
+  let total = 0;
+  for (const step of steps) {
+    const href = step.match(/href="([^"]+)"/)[1];
+    const run = step.replace(/\s+/g, " ").match(/(\w+) runs of (\d+) seconds/);
+    assert.ok(run && COUNT[run[1]], `no readable run length for ${href}`);
+    const page = href === "#main" ? html : readPage(`${href.slice(1)}index.html`);
+    assert.ok(page.includes(`data-duration="${run[2]}"`), `${href} has no ${run[2]}s option`);
+    total += COUNT[run[1]] * Number(run[2]);
+  }
+  assert.strictEqual(total, 510);
+  assert.match(section.replace(/\s+/g, " "), /eight and a half minutes/);
+});
+
+test("the Fortnite page says beside the drill what it cannot train", () => {
+  const html = readPage(FORTNITE);
+  const from = html.indexOf('id="start-btn"');
+  const to = html.indexOf('id="screen-game"');
+  assert.ok(from > -1 && to > from, "the setup screen is not where it was");
+  const text = html.slice(from, to).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+  for (const term of ["What this Fortnite aim trainer does", "building", "bullet drop"]) {
+    assert.ok(text.includes(term), `the short answer never mentions "${term}"`);
+  }
+});
+
+test("the homepage and the flick-vs-tracking article link the Fortnite page in their copy", () => {
+  for (const rel of ["index.html", "articles/flick-vs-tracking-aim.html"]) {
+    const html = readPage(rel);
+    const main = html.slice(html.indexOf("<main"), html.indexOf("</main>"))
+      .replace(/<nav[\s\S]*?<\/nav>/g, "");
+    assert.match(main, /<a href="\/fortnite-aim-trainer\/">[^<]*Fortnite aim trainer[^<]*<\/a>/,
+      `${rel}: no body link`);
+  }
+});
+
+test("the Fortnite title and description lead with the query and say free, no download", () => {
+  const html = readPage(FORTNITE);
+  const title = html.match(/<title>([^<]*)<\/title>/)[1];
+  const desc = html.match(/<meta name="description" content="([^"]*)"/)[1];
+  assert.ok(title.startsWith("Fortnite Aim Trainer"), title);
+  for (const text of [title, desc]) {
+    assert.match(text, /free/i);
+    assert.match(text, /no download/i);
+  }
+});
+
 /* ============================ structured data ============================ */
 
 test("every JSON-LD block on every page parses", () => {
