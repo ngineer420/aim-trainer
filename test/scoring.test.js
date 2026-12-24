@@ -519,6 +519,26 @@ test("the Fortnite warm-up routine links the drills it tells you to run", () => 
   assert.ok(html.includes('href="#routine"'), "nothing links down to the routine");
 });
 
+test("the Fortnite routine only asks for runs that exist, and they total 8.5 minutes", () => {
+  const html = readPage(FORTNITE);
+  const start = html.indexOf('id="routine"');
+  const section = html.slice(start, html.indexOf("<h2", start));
+  const COUNT = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6 };
+  const steps = section.match(/<li>[\s\S]*?<\/li>/g) || [];
+  assert.strictEqual(steps.length, 3);
+  let total = 0;
+  for (const step of steps) {
+    const href = step.match(/href="([^"]+)"/)[1];
+    const run = step.replace(/\s+/g, " ").match(/(\w+) runs of (\d+) seconds/);
+    assert.ok(run && COUNT[run[1]], `no readable run length for ${href}`);
+    const page = href === "#main" ? html : readPage(`${href.slice(1)}index.html`);
+    assert.ok(page.includes(`data-duration="${run[2]}"`), `${href} has no ${run[2]}s option`);
+    total += COUNT[run[1]] * Number(run[2]);
+  }
+  assert.strictEqual(total, 510);
+  assert.match(section.replace(/\s+/g, " "), /eight and a half minutes/);
+});
+
 test("the Fortnite page says beside the drill what it cannot train", () => {
   const html = readPage(FORTNITE);
   const from = html.indexOf('id="start-btn"');

@@ -700,15 +700,18 @@ FORTNITE_BODY = """  <h2>Two hundred hit points, and none of them stand still</h
     openings in a build.</li>
     <li><strong><a href="/tracking-trainer/">Tracking trainer</a>, three runs of 60
     seconds.</strong> One target keeps moving and you stay on it. In Fortnite, that is
-    holding fire on an opponent who is running across open ground.</li>
+    keeping your crosshair on an opponent who is running across open ground while you
+    shoot.</li>
     <li><strong><a href="#main">The Fortnite drill on this page</a>, four runs of 60
     seconds in Timed mode.</strong> This trains the box-fight snap: find the target,
     arrive, click. It goes last so that it is the freshest thing in your hand when you
     load into a match.</li>
   </ol>
 
-  <p>If your accuracy falls from one run to the next, slow down until it comes back. The
-  tracking drill needs a mouse or a trackpad, so skip step two on a phone.</p>
+  <p>Watch a different number on each drill. On gridshot it is accuracy: if that falls
+  from one run to the next, slow down until it comes back. On tracking it is time on
+  target, and on the Fortnite drill it is average time-to-click. The tracking drill needs
+  a mouse or a trackpad, so skip step two on a phone.</p>
 
   <h2 id="sens">Fortnite sensitivity is four numbers, not one</h2>
 
@@ -993,7 +996,8 @@ PRESET_PAGES = [
         "answer": """        <h2>What this Fortnite aim trainer does</h2>
         <p>It is a free mouse drill that runs in your browser. It trains one thing: getting
         your crosshair onto a target that has just appeared, and clicking before it goes. It
-        does not train building, editing, leading a moving player or bullet drop. Practise those in the game. For a full warm-up, use the
+        does not train building, editing, leading a moving player or bullet drop. Practise
+        those in the game. For a full warm-up, use the
         <a href="#routine">10-minute routine</a> below.</p>
 """,
         "jsonld_name": "Fortnite Aim Trainer",
