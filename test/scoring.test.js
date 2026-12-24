@@ -499,6 +499,58 @@ test("each game page names things that only apply to that game", () => {
   }
 });
 
+/* ===================== the Fortnite page (issue #25) ===================== */
+
+const FORTNITE = "fortnite-aim-trainer/index.html";
+const readPage = (rel) => fs.readFileSync(path.join(REPO, rel), "utf8");
+
+test("the Fortnite warm-up routine links the drills it tells you to run", () => {
+  // Scoped to the section: the drill switcher and "Keep training" link to the
+  // same pages, so a whole-page search would pass with the routine deleted.
+  const html = readPage(FORTNITE);
+  const start = html.indexOf('id="routine"');
+  assert.ok(start > -1, "no routine section");
+  const section = html.slice(start, html.indexOf("<h2", start));
+  for (const slug of ["gridshot", "tracking-trainer"]) {
+    assert.ok(section.includes(`href="/${slug}/"`), `the routine does not link /${slug}/`);
+    assert.ok(fs.existsSync(path.join(REPO, slug, "index.html")), `/${slug}/ does not exist`);
+  }
+  assert.ok(section.includes('href="#main"'), "the routine does not link its own drill");
+  assert.ok(html.includes('href="#routine"'), "nothing links down to the routine");
+});
+
+test("the Fortnite page says beside the drill what it cannot train", () => {
+  const html = readPage(FORTNITE);
+  const from = html.indexOf('id="start-btn"');
+  const to = html.indexOf('id="screen-game"');
+  assert.ok(from > -1 && to > from, "the setup screen is not where it was");
+  const text = html.slice(from, to).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+  for (const term of ["What this Fortnite aim trainer does", "building", "bullet drop"]) {
+    assert.ok(text.includes(term), `the short answer never mentions "${term}"`);
+  }
+});
+
+test("the homepage and the flick-vs-tracking article link the Fortnite page in their copy", () => {
+  for (const rel of ["index.html", "articles/flick-vs-tracking-aim.html"]) {
+    const html = readPage(rel);
+    const main = html.slice(html.indexOf("<main"), html.indexOf("</main>"))
+      .replace(/<nav[\s\S]*?<\/nav>/g, "");
+    assert.match(main, /<a href="\/fortnite-aim-trainer\/">[^<]*Fortnite aim trainer[^<]*<\/a>/,
+      `${rel}: no body link`);
+  }
+});
+
+test("the Fortnite title and description lead with the query and say free, no download", () => {
+  const html = readPage(FORTNITE);
+  const title = html.match(/<title>([^<]*)<\/title>/)[1];
+  const desc = html.match(/<meta name="description" content="([^"]*)"/)[1];
+  assert.ok(title.startsWith("Fortnite Aim Trainer"), title);
+  for (const text of [title, desc]) {
+    assert.match(text, /free/i);
+    assert.match(text, /no download/i);
+  }
+});
+
 /* ============================ structured data ============================ */
 
 test("every JSON-LD block on every page parses", () => {

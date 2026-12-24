@@ -677,8 +677,8 @@ FORTNITE_BODY = """  <h2>Two hundred hit points, and none of them stand still</h
   completely different. You are not being asked for one perfect bullet. You are being
   asked to keep finding somebody who will not stay found.</p>
 
-  <p>So this page carries the largest targets on the site and the shortest window. The
-  difficulty is arriving inside the window, not landing inside a small area.</p>
+  <p>So this page carries the largest targets of the three game presets and the shortest
+  window. The difficulty is arriving inside the window, not landing inside a small area.</p>
 
   <div class="callout">
     <strong>Fortnite tuning.</strong> A target opens at <strong>%(start)spx</strong>,
@@ -687,6 +687,28 @@ FORTNITE_BODY = """  <h2>Two hundred hit points, and none of them stand still</h
     <a href="/valorant-aim-trainer/">Valorant tuning</a>. Watch your average
     time-to-click here, not your accuracy.
   </div>
+
+  <h2 id="routine">A 10-minute Fortnite aim warm-up</h2>
+
+  <p>Run these three drills in order before you queue. The runs add up to eight and a half
+  minutes, and changing pages and resetting between runs takes up the rest.</p>
+
+  <ol>
+    <li><strong><a href="/gridshot/">Gridshot</a>, three runs of 30 seconds.</strong>
+    The targets sit at fixed points, so this trains moving between places you already know
+    and stopping cleanly on each. In Fortnite, that is swapping your aim between two
+    openings in a build.</li>
+    <li><strong><a href="/tracking-trainer/">Tracking trainer</a>, three runs of 60
+    seconds.</strong> One target keeps moving and you stay on it. In Fortnite, that is
+    holding fire on an opponent who is running across open ground.</li>
+    <li><strong><a href="#main">The Fortnite drill on this page</a>, four runs of 60
+    seconds in Timed mode.</strong> This trains the box-fight snap: find the target,
+    arrive, click. It goes last so that it is the freshest thing in your hand when you
+    load into a match.</li>
+  </ol>
+
+  <p>If your accuracy falls from one run to the next, slow down until it comes back. The
+  tracking drill needs a mouse or a trackpad, so skip step two on a phone.</p>
 
   <h2 id="sens">Fortnite sensitivity is four numbers, not one</h2>
 
@@ -961,12 +983,20 @@ PRESET_PAGES = [
         "slug": "fortnite-aim-trainer", "engine": None, "preset": "fortnite",
         "game": "Fortnite",
         "body_tpl": FORTNITE_BODY,
-        "title": "Fortnite Aim Trainer - Free Browser Drill for Box Fight Snaps",
+        "title": "Fortnite Aim Trainer - Free Browser Drill, No Download",
         "description": (
-            "Free Fortnite aim trainer in your browser. Large 68px targets on a 900ms "
-            "lifespan, tuned for the box-fight shotgun snap. Real sensitivity guidance for "
-            "all four sliders. Nothing uploaded."
+            "Free Fortnite aim trainer that runs in your browser, no download or sign-up. "
+            "Practise box-fight snaps on 68px targets, then follow a 10-minute warm-up "
+            "routine."
         ),
+        # Rendered next to the drill; "body" starts below the achievements.
+        "answer": """        <h2>What this Fortnite aim trainer does</h2>
+        <p>It is a free mouse drill that runs in your browser. It trains one thing: getting
+        your crosshair onto a target that has just appeared, and clicking before it goes. It
+        does not train building, editing, recoil, bloom, leading a moving player or bullet
+        drop. Practise those in the game. For a full warm-up, use the
+        <a href="#routine">10-minute routine</a> below.</p>
+""",
         "jsonld_name": "Fortnite Aim Trainer",
         "jsonld_desc": (
             "Free browser-based aim trainer tuned for Fortnite: larger targets on a short "
@@ -1160,6 +1190,7 @@ def render(p):
         "best": "\n".join(best),
         "hud": hud,
         "tiles": "\n".join(tiles),
+        "answer": p.get("answer", ""),
         "howto": p["howto"],
         "switch": switch,
         "body": p["body"],
@@ -1288,7 +1319,7 @@ TEMPLATE = """<!doctype html>
       </div>
 
       <section class="container-narrow" style="padding-top:0;">
-        <h2>How this drill is scored</h2>
+%(answer)s        <h2>How this drill is scored</h2>
         <p>%(howto)s</p>
       </section>
     </section>
